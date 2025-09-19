@@ -1,0 +1,217 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<style>
+div {
+	border: 1px solid black;
+}
+#tlo, #rosliny {
+	height:420px;
+	width:800px;
+	scale:200%;
+}
+#tlo {
+	z-index:-10;
+	position:absolute;
+	background-color:#03dbfc
+}
+#kaczka {
+	height:64px;
+	background-repeat: no-repeat;
+	width:64px;
+	position:absolute;
+	background-size:100%;	
+	border: 0px solid black;
+}
+#pies {
+	height:420px;
+	background-repeat: no-repeat;
+	width:180px;
+	position:absolute;
+	background-size:100%;	
+	border: 0px solid black;
+	top:280px;
+}
+#panel {
+	height:50px;
+	width:800px;
+	background-color:white;
+}
+</style>
+</head>
+<body>
+<div id="tlo"></div>
+<div id="rosliny" style="background-image:url(tekstury/trawa.png);"></div>
+<div id="kaczka"></div>
+<div id="pies"></div>
+<div id="panel"><h3>x8</h3></div>
+<p id="demo">Click me.</p>
+	<script>
+	var mySound
+	
+	function startGame() {
+	 sbark = new sound("audio/bark.wav");
+	 sflip = new sound("audio/flip.wav");
+	 slaugh = new sound("audio/laugh.wav");
+	 swin = new sound("audio/catch.wav");
+	}
+	startGame()	
+	function sound(src) {
+    this.sound = document.createElement("audio");
+    this.sound.src = src;
+    this.sound.setAttribute("preload", "auto");
+    this.sound.setAttribute("controls", "none");
+    this.sound.style.display = "none";
+    document.body.appendChild(this.sound);
+    this.play = function(){
+        this.sound.play();
+    }
+    this.stop = function(){
+        this.sound.pause();
+    }    
+}
+	
+	
+	//przesuniecie = document.getElementById("gra").offsetTop;
+	przesuniecie = 0
+	kox = 400 //oś X kaczki
+	koy = 360 //oś Y kaczki
+	krand = 5 //wartość lotu w oś X
+	kk = 1 //kierunek lotu kaczki
+	klive = 1 //zywa kaczka
+	pox = 0 //oś X psa
+	poy = 280 //oś Y psa
+	animacja = 4 //sterowanie animatorem
+	pskala=100 //rozmiar psa
+	ammo = 8;
+	document.getElementById("rosliny").addEventListener("click", showCoords); //nasłuchiwanie myszki
+	window.setInterval(ruch,100) //uruchamianie całej gry
+	////animator/////////////
+	function ruch() {
+			if(animacja==1)//kaczka leci
+			{	
+				sflip.play();
+				if(ammo<=0) animacja=13				
+				if(kk==0)kaczka.style="z-index:-5;top:"+koy+"px;left:"+kox+"px;background-image:url(tekstury/klot.gif);"
+				else kaczka.style="transform: scaleX(-1);z-index:-5;top:"+koy+"px;left:"+kox+"px;background-image:url(tekstury/klot.gif);"
+				koy+=-5
+				if(kk==0)kox+=krand
+				else kox-=krand
+				if(kox>=750) kk=1;
+				if(kox<=70) kk=0;
+				
+				if(koy<-40) setTimeout(function(){ animacja=11;poy=360}, 500);
+			}
+			else if(animacja==2 && klive==0)//trafiona kaczka
+			{			
+				kaczka.style="z-index:-5;top:"+koy+"px;left:"+kox+"px;background-image:url(tekstury/kshot.png);"
+				setTimeout(function(){ klive=0; animacja=3; }, 500);
+			}
+			else if(animacja==3)//upadajaca kacza
+			{
+				kaczka.style="z-index:-5;top:"+koy+"px;left:"+kox+"px;background-image:url(tekstury/kdead.gif);"
+				koy+=5
+				if(koy==380) 
+				{
+					poy=350
+					klive=1;
+					animacja=9
+				}
+			}
+			else if(animacja==4)//pies idzie
+			{
+				pies.style="z-index:6;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/hunting.gif);"
+				pox+=5
+				if(pox==280)
+				{
+						animacja=5
+				}
+			}
+			else if(animacja==5) //szuka
+			{
+				sbark.play();
+				pies.style="z-index:6;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/sniff.gif);"
+				setTimeout(function(){ animacja=6; }, 500);			
+			}
+			else if(animacja==6) //znalazł
+			{
+				poy=267
+				pies.style="z-index:6;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/found.png);"
+				setTimeout(function(){ poy=183; animacja=7; }, 500);	
+			}
+			else if(animacja==7) //skok góra
+			{			
+				poy+=-7
+				pskala+=-0.8
+				pies.style="background-size:"+pskala+"%; z-index:6;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/jumpup.png);"
+				if(poy<=120+przesuniecie)	animacja=8
+			
+			}
+			else if(animacja==8) //skok dół
+			{
+				poy+=7
+				pskala+=-0.8
+				pies.style="background-size:"+pskala+"%;z-index:-2;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/jumpdown.png);"
+				if(poy>=300)	setTimeout(function(){krand = Math.floor(Math.random() * 11)+5; animacja=1}, 500);	
+				
+			}
+			else if(animacja==9) //win-up
+			{
+				poy+=-10
+				setTimeout(function(){swin.play(); }, 500);
+				pies.style="background-size:"+pskala+"%;z-index:-2;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/win.png);"
+				if(poy<=310)	setTimeout(function(){animacja=10; }, 500);	
+			}
+			else if(animacja==10) //win-down
+			{
+				poy+=10
+				pies.style="background-size:"+pskala+"%;z-index:-2;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/win.png);"
+				if(poy>=300)	setTimeout(function(){kox = 400;krand = Math.floor(Math.random() * 11)+5;  poy=183+przesuniecie; animacja=1; }, 500);	
+			}
+			else if(animacja==11) //fail-up
+			{
+				poy+=-10
+				pskala=50
+				setTimeout(function(){slaugh.play(); }, 500);
+				pies.style="background-size:"+pskala+"%;z-index:-2;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/fail.gif);"
+				if(poy<=300)	setTimeout(function(){animacja=12; }, 500);	
+			}
+			else if(animacja==12)//fail-down
+			{
+				poy+=10				
+				pskala=50
+				
+				pies.style="background-size:"+pskala+"%;z-index:-2;top:"+poy+"px;left:"+pox+"px;background-image:url(tekstury/fail.gif);"
+				if(poy>=300)	setTimeout(function(){kox = 400; krand = Math.floor(Math.random() * 11)+5; koy=360; poy=183; animacja=1; }, 500);	
+			}
+			else if(animacja==13)//out of ammo
+			{
+				kaczka.style="z-index:-5;top:"+koy+"px;left:"+kox+"px;background-image:url(tekstury/kshot.png);"
+				koy+=-5
+				if(koy<-40) setTimeout(function(){animacja=11; poy=360; ammo=8; document.getElementById("panel").innerHTML = "<h3>x"+ammo+"</h3>"; }, 500);
+			}
+		}//koniec animatora/////////////////////////////////////////////////////////////////
+	///////////////////Strzelanie////////////////////////////////
+	function showCoords() {
+	
+		var x = event.clientX;
+		var y = event.clientY;
+		//pprzesuniecie = przesuniecie/2
+		//y-=pprzesuniecie
+			
+		if(kk==1) kk=0
+		else kk=1
+		var coords = "X coords: " + x + ", Y coords: " + y;
+		document.getElementById("demo").innerHTML = "Krand: "+krand+"<br>Animator: "+animacja+"<br>Strzał: x:"+x+" y:"+y+"<br>Kaczka Y:"+koy +" X: "+kox+" <br>Przesunięcie strony: "+przesuniecie +"<br> Kierunek lotu: "+kk+" Amunicja: "+ammo;
+		document.getElementById("panel").innerHTML = "<h3>x"+ammo+"</h3>";
+		if((y>=koy) && (y<=(koy+64)) && (x>=kox) && x<=(kox+64) && ammo>0) 
+		{
+			klive=0; animacja=2			
+		}ammo--	
+		
+	}	
+	//////////////////////////////////////////////////////////////
+	
+	</script>
+</body>
+</html>
